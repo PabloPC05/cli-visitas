@@ -1,0 +1,21 @@
+{
+  "name": "cli-visitas",
+  "version": "1.0.0",
+  "description": "CLI sin dependencias para leer las visitas de tus webs en Umami",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "visitas": "src/visitas.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test"
+  }
+}

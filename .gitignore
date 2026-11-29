@@ -1,0 +1,12 @@
+# Credenciales y datos locales
+.env
+.env.*
+*.pem
+*.key
+
+# Sistema y dependencias
+node_modules/
+result
+result-*
+.direnv/
+.DS_Store
