@@ -102,8 +102,15 @@ function correr(args, extra = {}, { dir, entrada } = {}) {
 const lineas = (texto) => texto.trimEnd().split("\n");
 const peticiones = (desde) => sim.registro.slice(desde);
 
-/** `script` (util-linux o BSD) para probar las preguntas en una terminal de verdad; si no está, esas pruebas se saltan. */
-const PTY = ["/usr/bin/script", "/bin/script", "/run/current-system/sw/bin/script"].some((r) => existsSync(r)) ? "script" : null;
+/**
+ * Una terminal de verdad para probar las preguntas: en Linux, `script` de util-linux; en macOS, el módulo `pty` de Python
+ * (el `script` de BSD exige que su entrada sea una terminal, y la de estas pruebas es un socket). Si no hay ninguno, esas
+ * pruebas se saltan.
+ */
+const PTY =
+  process.platform === "linux"
+    ? ["/usr/bin/script", "/bin/script", "/run/current-system/sw/bin/script"].some((r) => existsSync(r)) ? "script" : null
+    : ["/opt/homebrew/bin/python3", "/usr/local/bin/python3", "/run/current-system/sw/bin/python3"].find((r) => existsSync(r)) ?? null;
 
 /** Arranca la CLI dentro de un PTY y devuelve el proceso, lo que va enseñando y cómo esperar a que diga algo. */
 function enPty(casa, args, extra = {}) {
@@ -111,7 +118,12 @@ function enPty(casa, args, extra = {}) {
     .filter(([, valor]) => valor !== undefined)
     .map(([clave, valor]) => `${clave}=${valor}`)
     .join(" ");
-  const p = spawn(PTY, ["-qec", `env ${variables} ${process.execPath} ${CLI} ${args.join(" ")}`, "/dev/null"], {
+  const orden = `env ${variables} ${process.execPath} ${CLI} ${args.join(" ")}`;
+  const argumentos =
+    process.platform === "linux"
+      ? ["-qec", orden, "/dev/null"]
+      : ["-c", "import os, pty, sys; sys.exit(os.waitstatus_to_exitcode(pty.spawn(['/bin/sh', '-c', sys.argv[1]])))", orden];
+  const p = spawn(PTY, argumentos, {
     env: { PATH: process.env.PATH, HOME: casa },
     stdio: ["pipe", "pipe", "pipe"],
   });
